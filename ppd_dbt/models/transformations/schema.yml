@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: dim_address
+    description: "Unique addresses from the PPD dataset."
+    columns:
+      - name: address_id
+        data_tests:
+          - unique
+          - not_null
+      - name: paon
+      - name: saon
+      - name: postcode
+      - name: street
+      - name: locality
+      - name: town_city
+      - name: district
+      - name: county
+
+  - name: dim_county
+    description: "Unique counties from the PPD dataset."
+    columns:
+      - name: county_id
+        data_tests:
+          - unique
+          - not_null
+      - name: county
+
+  - name: dim_district
+    description: "Unique districts from the PPD dataset."
+    columns:
+      - name: district_id
+        data_tests:
+          - unique
+          - not_null
+      - name: district
+      - name: county_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_county')
+                field: county_id
+
+  - name: dim_town_city
+    description: "Unique towns/cities from the PPD dataset."
+    columns:
+      - name: town_city_id
+        data_tests:
+          - unique
+          - not_null
+      - name: town_city
+      - name: district_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_district')
+                field: district_id
+      - name: county_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_county')
+                field: county_id
+          
+            
+
+  - name: dim_locality
+    description: "Unique localities from the PPD dataset."
+    columns:
+      - name: locality_id
+        data_tests:
+          - unique
+          - not_null
+      - name: locality
+      - name: district_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_district')
+                field: district_id
+      - name: county_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_county')
+                field: county_id
+      - name: town_city_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_town_city')
+                field: town_city_id
+  - name: fact_transaction
+    description: "Fact table containing property transactions from the PPD dataset."
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+      - name: price
+        data_tests:
+          - not_null
+      - name: date_of_transfer
+        data_tests:
+          - not_null
+      - name: property_type_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_property_type')
+                field: property_type_id
+      - name: old_new
+      - name: duration
+      - name: address_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_address')
+                field: address_id
+      - name: locality_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_locality')
+                field: locality_id
+      - name: town_city_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_town_city')
+                field: town_city_id
+      - name: district_id
+        data_tests:
+          - not_null
+          - relationships:  
+              arguments:
+                to: ref('dim_district')
+                field: district_id
+      - name: county_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_county')
+                field: county_id

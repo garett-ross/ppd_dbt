@@ -1,0 +1,8 @@
+version: 2
+
+data_tests:
+  - name: transaction_duplicates
+    description: "Ensure that transaction_id is unique in the fact_transaction model."
+
+  - name: address_duplicates
+    description: "Ensure that address_id is unique in the dim_address model."
